@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kkami.nl Image Scraper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #856404;
+        }
+
+        .info-box strong,
+        .warning-box strong {
+            color: #333;
+        }
+
+        .example {
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .note {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        #progressSection {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e1e8ed;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+
+        #logSection {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .log-container {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-success {
+            color: #28a745;
+        }
+
+        .log-error {
+            color: #dc3545;
+        }
+
+        .log-info {
+            color: #17a2b8;
+        }
+
+        .log-warning {
+            color: #ffc107;
+        }
+
+        #downloadSection {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .download-item {
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .download-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .download-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .download-item-name {
+            font-size: 0.8em;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .download-all-btn {
+            background: #28a745;
+            margin-top: 20px;
+        }
+
+        .download-all-btn:hover:not(:disabled) {
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .download-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Kkami.nl Image Scraper</h1>
+        <p class="subtitle">Download product images directly in your browser</p>
+
+        <div class="warning-box">
+            <strong>⚠️ CORS Proxy Notice:</strong><br>
+            This tool uses a CORS proxy to bypass browser restrictions. To avoid rate limits:
+            <ul style="margin: 10px 0 0 20px; padding: 0;">
+                <li>Use 2-5 second delays between pages</li>
+                <li>Use 1-3 second delays between products</li>
+                <li>For very large batches, consider the Python version</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <strong>ℹ️ How to use:</strong><br>
+            1. Enter the brand name or URL<br>
+            2. Set max pages (can scrape 10-50+ pages with proper delays)<br>
+            3. Configure delays (higher = slower but more reliable)<br>
+            4. Click "Start Scraping" and be patient!<br>
+            5. Download images individually or all at once as ZIP
+        </div>
+
+        <div class="input-group">
+            <label for="brandInput">Brand URL or Brand Name</label>
+            <input type="text" id="brandInput" placeholder="e.g., hug-bebe or https://www.kkami.nl/brand/hug-bebe">
+            <p class="example">Examples: bien-a-bien, little-rabbit, bonito</p>
+        </div>
+
+        <div class="input-group">
+            <label for="maxPages">Maximum Pages to Scrape</label>
+            <input type="number" id="maxPages" value="3" min="1" max="50">
+            <p class="note">💡 More pages = longer time, but more thorough</p>
+        </div>
+
+        <div class="input-group">
+            <label for="delayBetweenPages">Delay Between Pages (seconds)</label>
+            <input type="number" id="delayBetweenPages" value="2" min="0.5" max="10" step="0.5">
+            <p class="note">⏱️ Higher delay = slower but more reliable (recommended: 2-5 seconds)</p>
+        </div>
+
+        <div class="input-group">
+            <label for="delayBetweenProducts">Delay Between Products (seconds)</label>
+            <input type="number" id="delayBetweenProducts" value="1" min="0.5" max="10" step="0.5">
+            <p class="note">⏱️ Time to wait between downloading each product</p>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="newOnly" checked>
+            <label for="newOnly">Download only NEW products</label>
+        </div>
+
+        <button class="btn" id="startBtn" onclick="startScraping()">🚀 Start Scraping</button>
+        <button class="btn" id="stopBtn" onclick="stopScraping()" style="display: none; background: #dc3545;">⏹️ Stop</button>
+
+        <div id="progressSection">
+            <h3 style="margin-bottom: 15px;">Progress</h3>
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span id="progressLabel">Scanning pages...</span>
+                    <span id="progressCount">0/0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="logSection">
+            <h3 style="margin-bottom: 15px;">Activity Log</h3>
+            <div class="log-container" id="logContainer"></div>
+        </div>
+
+        <div id="downloadSection">
+            <h3 style="margin-bottom: 15px;">Downloaded Images (<span id="imageCount">0</span>)</h3>
+            <button class="btn download-all-btn" onclick="downloadAllAsZip()">📦 Download All as ZIP</button>
+            <div class="download-grid" id="downloadGrid"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        let stopRequested = false;
+        let scrapedImages = [];
+
+        const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
+        const MAX_RETRIES = 3;
+
+        async function sleep(seconds) {
+            return new Promise(resolve => setTimeout(resolve, seconds * 1000));
+        }
+
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const logSection = document.getElementById('logSection');
+            logSection.style.display = 'block';
+
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function updateProgress(current, total, label) {
+            const progressFill = document.getElementById('progressFill');
+            const progressLabel = document.getElementById('progressLabel');
+            const progressCount = document.getElementById('progressCount');
+            
+            const percentage = total > 0 ? Math.round((current / total) * 100) : 0;
+            
+            progressFill.style.width = `${percentage}%`;
+            progressFill.textContent = `${percentage}%`;
+            progressLabel.textContent = label;
+            progressCount.textContent = `${current}/${total}`;
+        }
+
+        function extractBrandName(input) {
+            if (input.includes('kkami.nl')) {
+                const match = input.match(/brand\/([^\/\?]+)/);
+                return match ? match[1] : null;
+            }
+            return input;
+        }
+
+        async function fetchWithProxy(url, retries = MAX_RETRIES) {
+            const proxiedUrl = CORS_PROXY + encodeURIComponent(url);
+            
+            for (let attempt = 1; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(proxiedUrl);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.text();
+                } catch (error) {
+                    if (attempt === retries) {
+                        throw error;
+                    }
+                    const waitTime = attempt * 2; // Exponential backoff: 2s, 4s, 6s
+                    log(`Retry ${attempt}/${retries - 1} after ${waitTime}s...`, 'warning');
+                    await sleep(waitTime);
+                }
+            }
+        }
+
+        async function scrapeProductListings(brand, maxPages, newOnly, delayBetweenPages) {
+            const baseUrl = `https://www.kkami.nl/brand/${brand}`;
+            const products = [];
+            
+            for (let page = 1; page <= maxPages; page++) {
+                if (stopRequested) {
+                    log('Scraping stopped by user', 'warning');
+                    break;
+                }
+
+                const url = `${baseUrl}/page/${page}`;
+                log(`Scanning page ${page}...`, 'info');
+                updateProgress(page - 1, maxPages, `Scanning page ${page}/${maxPages}`);
+
+                try {
+                    const html = await fetchWithProxy(url);
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const productsSection = doc.querySelector('ul.products');
+                    if (!productsSection) {
+                        log(`No products found on page ${page}`, 'warning');
+                        break;
+                    }
+
+                    const productItems = productsSection.querySelectorAll('li');
+                    
+                    for (const item of productItems) {
+                        if (newOnly) {
+                            const isNew = item.querySelector('span.kkami-woocommerce-new-product-banner');
+                            if (isNew) {
+                                products.push(item);
+                            }
+                        } else {
+                            products.push(item);
+                        }
+                    }
+
+                    log(`Found ${productItems.length} products on page ${page} (${newOnly ? 'new only' : 'all'})`, 'success');
+                    
+                    // Configurable delay between pages
+                    if (page < maxPages) {
+                        const delayMs = delayBetweenPages * 1000;
+                        log(`Waiting ${delayBetweenPages}s before next page...`, 'info');
+                        await new Promise(resolve => setTimeout(resolve, delayMs));
+                    }
+                    
+                } catch (error) {
+                    log(`Error on page ${page}: ${error.message}`, 'error');
+                    
+                    // Wait a bit longer on error before retrying next page
+                    if (page < maxPages) {
+                        const errorDelay = delayBetweenPages * 2;
+                        log(`Waiting ${errorDelay}s after error...`, 'warning');
+                        await new Promise(resolve => setTimeout(resolve, errorDelay * 1000));
+                    }
+                }
+            }
+
+            updateProgress(maxPages, maxPages, 'Page scanning complete');
+            return products;
+        }
+
+        async function downloadProductImages(products, delayBetweenProducts) {
+            const images = [];
+            const total = products.length;
+
+            for (let i = 0; i < total; i++) {
+                if (stopRequested) {
+                    log('Download stopped by user', 'warning');
+                    break;
+                }
+
+                const product = products[i];
+                updateProgress(i, total, `Downloading product ${i + 1}/${total}`);
+
+                try {
+                    // Get product name
+                    const nameElem = product.querySelector('h2.woocommerce-loop-product__title');
+                    if (!nameElem) continue;
+                    
+                    const productName = nameElem.textContent.trim();
+                    
+                    // Get product link
+                    const linkElem = product.querySelector('a.ast-loop-product__link');
+                    if (!linkElem) continue;
+                    
+                    const productUrl = linkElem.getAttribute('href');
+                    
+                    log(`Processing: ${productName}`, 'info');
+
+                    // Fetch product page
+                    const productHtml = await fetchWithProxy(productUrl);
+                    const productDoc = new DOMParser().parseFromString(productHtml, 'text/html');
+
+                    // Get all images
+                    const imageUrls = [];
+                    
+                    // First image
+                    const firstImg = productDoc.querySelector('.woocommerce-product-gallery__image img');
+                    if (firstImg) {
+                        const src = firstImg.getAttribute('data-src') || firstImg.getAttribute('src');
+                        if (src) imageUrls.push(src);
+                    }
+
+                    // Description images
+                    const descSection = productDoc.querySelector('#tab-description p');
+                    if (descSection) {
+                        const descImgs = descSection.querySelectorAll('img');
+                        descImgs.forEach(img => {
+                            const src = img.getAttribute('data-src') || img.getAttribute('src');
+                            if (src && !imageUrls.includes(src)) {
+                                imageUrls.push(src);
+                            }
+                        });
+                    }
+
+                    // Download images
+                    for (const imageUrl of imageUrls) {
+                        try {
+                            const cleanUrl = imageUrl.split('?')[0];
+                            const filename = cleanUrl.split('/').pop();
+                            
+                            images.push({
+                                productName: productName,
+                                url: imageUrl,
+                                filename: filename
+                            });
+
+                            log(`✓ ${productName} - ${filename}`, 'success');
+                            
+                        } catch (imgError) {
+                            log(`✗ Failed to process image: ${imgError.message}`, 'error');
+                        }
+                    }
+
+                    // Configurable delay between products
+                    if (i < total - 1) {
+                        const delayMs = delayBetweenProducts * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delayMs));
+                    }
+
+                } catch (error) {
+                    log(`Error processing product: ${error.message}`, 'error');
+                    
+                    // Wait longer on error
+                    if (i < total - 1) {
+                        const errorDelay = delayBetweenProducts * 2;
+                        log(`Waiting ${errorDelay}s after error...`, 'warning');
+                        await new Promise(resolve => setTimeout(resolve, errorDelay * 1000));
+                    }
+                }
+            }
+
+            updateProgress(total, total, 'Download complete!');
+            return images;
+        }
+
+        function displayImages(images) {
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadGrid = document.getElementById('downloadGrid');
+            const imageCount = document.getElementById('imageCount');
+            
+            downloadSection.style.display = 'block';
+            imageCount.textContent = images.length;
+            downloadGrid.innerHTML = '';
+
+            images.forEach((img, index) => {
+                const item = document.createElement('div');
+                item.className = 'download-item';
+                item.onclick = () => downloadSingleImage(img);
+                
+                item.innerHTML = `
+                    <img src="${img.url}" alt="${img.filename}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><text x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 dy=%22.3em%22>No Preview</text></svg>'">
+                    <div class="download-item-name" title="${img.filename}">${img.filename}</div>
+                `;
+                
+                downloadGrid.appendChild(item);
+            });
+        }
+
+        async function downloadSingleImage(img) {
+            try {
+                const response = await fetch(img.url);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${img.productName}_${img.filename}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                log(`Downloaded: ${img.filename}`, 'success');
+            } catch (error) {
+                log(`Failed to download ${img.filename}: ${error.message}`, 'error');
+            }
+        }
+
+        async function downloadAllAsZip() {
+            log('Creating ZIP file...', 'info');
+            const zip = new JSZip();
+            
+            let completed = 0;
+            const total = scrapedImages.length;
+
+            for (const img of scrapedImages) {
+                try {
+                    const response = await fetch(img.url);
+                    const blob = await response.blob();
+                    
+                    const folder = zip.folder(img.productName);
+                    folder.file(img.filename, blob);
+                    
+                    completed++;
+                    updateProgress(completed, total, `Adding to ZIP: ${completed}/${total}`);
+                    
+                } catch (error) {
+                    log(`Failed to add ${img.filename} to ZIP: ${error.message}`, 'error');
+                }
+            }
+
+            log('Generating ZIP file...', 'info');
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            
+            const url = window.URL.createObjectURL(zipBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kkami_images_${Date.now()}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            log('ZIP file downloaded!', 'success');
+        }
+
+        async function startScraping() {
+            const brandInput = document.getElementById('brandInput').value.trim();
+            const maxPages = parseInt(document.getElementById('maxPages').value);
+            const newOnly = document.getElementById('newOnly').checked;
+            const delayBetweenPages = parseFloat(document.getElementById('delayBetweenPages').value);
+            const delayBetweenProducts = parseFloat(document.getElementById('delayBetweenProducts').value);
+
+            if (!brandInput) {
+                alert('Please enter a brand name or URL');
+                return;
+            }
+
+            const brand = extractBrandName(brandInput);
+            if (!brand) {
+                alert('Invalid brand URL format');
+                return;
+            }
+
+            // Reset state
+            stopRequested = false;
+            scrapedImages = [];
+            document.getElementById('logContainer').innerHTML = '';
+            document.getElementById('downloadGrid').innerHTML = '';
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'block';
+
+            log(`Starting scrape for brand: ${brand}`, 'info');
+            log(`Settings: ${maxPages} pages, ${delayBetweenPages}s/page, ${delayBetweenProducts}s/product`, 'info');
+            log(`New only: ${newOnly}`, 'info');
+
+            // Estimate time
+            const estimatedTime = (maxPages * delayBetweenPages) + (maxPages * 20 * delayBetweenProducts / 60);
+            log(`Estimated time: ~${Math.ceil(estimatedTime)} minutes`, 'info');
+
+            try {
+                // Scrape product listings
+                const products = await scrapeProductListings(brand, maxPages, newOnly, delayBetweenPages);
+                log(`Found ${products.length} products to process`, 'success');
+
+                if (products.length === 0) {
+                    log('No products found!', 'warning');
+                    resetUI();
+                    return;
+                }
+
+                // Download images
+                const images = await downloadProductImages(products, delayBetweenProducts);
+                scrapedImages = images;
+                
+                log(`Successfully scraped ${images.length} images!`, 'success');
+                displayImages(images);
+
+            } catch (error) {
+                log(`Fatal error: ${error.message}`, 'error');
+                alert(`Error: ${error.message}`);
+            } finally {
+                resetUI();
+            }
+        }
+
+        function stopScraping() {
+            stopRequested = true;
+            log('Stop requested...', 'warning');
+        }
+
+        function resetUI() {
+            document.getElementById('startBtn').style.display = 'block';
+            document.getElementById('stopBtn').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
